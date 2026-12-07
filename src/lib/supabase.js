@@ -78,7 +78,7 @@ export async function syncAccountToSupabase(account) {
       }
 
       if (error) {
-        console.error('Supabase update account error:', error.message);
+        console.warn('Supabase update account error:', error.message);
         return false;
       }
       return true;
@@ -86,12 +86,12 @@ export async function syncAccountToSupabase(account) {
 
     const { error } = await supabase.from('respicare_accounts').insert([payload]);
     if (error) {
-      console.error('Supabase insert account error:', error.message);
+      console.warn('Supabase insert account error:', error.message);
       return false;
     }
     return true;
   } catch (err) {
-    console.error('Supabase syncAccount exception:', err);
+    console.warn('Supabase syncAccount exception:', err);
     return false;
   } finally {
     setTimeout(() => inFlightSyncKeys.delete(lockKey), 1500);
@@ -165,7 +165,7 @@ export async function authenticateWithSupabase({ email, password, role }) {
 
     return { ok: false, reason: 'wrong_password' };
   } catch (err) {
-    console.error('Supabase auth exception:', err);
+    console.warn('Supabase auth exception:', err);
     return { ok: false, reason: 'error' };
   }
 }
@@ -199,7 +199,7 @@ export async function syncAllLocalAccountsToSupabase() {
       );
     }
   } catch (err) {
-    console.error('Supabase syncAllLocalAccounts error:', err);
+    console.warn('Supabase syncAllLocalAccounts error:', err);
   }
 }
 
@@ -363,12 +363,12 @@ export async function logLoginToSupabase({ user, role, patientProfile, isDemo })
     };
     const { error } = await supabase.from('respicare_login_logs').insert([payload]);
     if (error) {
-      console.error('Supabase insert login log error:', error.message);
+      console.warn('Supabase insert login log error:', error.message);
       return false;
     }
     return true;
   } catch (err) {
-    console.error('Supabase logLogin exception:', err);
+    console.warn('Supabase logLogin exception:', err);
     return false;
   }
 }
@@ -385,6 +385,6 @@ export async function syncSchedulesToSupabase(rm, schedules) {
       { onConflict: 'rm' }
     );
   } catch (err) {
-    console.error('Supabase syncSchedules error:', err);
+    console.warn('Supabase syncSchedules error:', err);
   }
 }

@@ -1,3 +1,4 @@
+import { getLocalDateKey, getScheduleKeys, deepResetNode, syncResetSchedulesToSupabase, markScheduleTakenToday, clearScheduleTakenRecord, isScheduleMarkedTaken } from './utils/dailyReset';
 import { logLoginToSupabase, syncAccountToSupabase, syncAllLocalAccountsToSupabase, syncSchedulesToSupabase } from './lib/supabase';
 import React, { useState, useEffect } from 'react';
 import LandingPage from './components/LandingPage';
@@ -355,6 +356,355 @@ export default function App() {
 
   // Toast Notification State
   const [toastMessage, setToastMessage] = useState(null);
+  // respicareResetApp-START
+  const activeDayKey_respicareResetApp = React.useRef(getLocalDateKey());
+  const prevSnap_respicareResetApp_currentView = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!currentView || typeof currentView !== 'object') return;
+    const todayKey = getLocalDateKey();
+
+    if (Array.isArray(currentView) && Array.isArray(prevSnap_respicareResetApp_currentView.current)) {
+      const prevMap = new Map();
+      prevSnap_respicareResetApp_currentView.current.forEach((p, idx) => {
+        getScheduleKeys(p, idx).forEach((k) => prevMap.set(k, p));
+      });
+      currentView.forEach((curr, idx) => {
+        const keys = getScheduleKeys(curr, idx);
+        let prev = undefined;
+        for (const k of keys) {
+          if (prevMap.has(k)) { prev = prevMap.get(k); break; }
+        }
+        if (prev !== undefined) {
+          const wasTaken = isScheduleMarkedTaken(prev);
+          const isNowTaken = isScheduleMarkedTaken(curr);
+          if (!wasTaken && isNowTaken) {
+            markScheduleTakenToday(curr, todayKey);
+          } else if (wasTaken && !isNowTaken) {
+            clearScheduleTakenRecord(curr);
+          }
+        }
+      });
+    }
+
+    const { value: normalized, resetIds, changed } = deepResetNode(currentView, todayKey);
+    prevSnap_respicareResetApp_currentView.current = normalized;
+
+    if (changed) {
+      setCurrentView(normalized);
+      if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+        syncResetSchedulesToSupabase(supabase, resetIds);
+      }
+    }
+  }, [currentView]);
+  const prevSnap_respicareResetApp_userRole = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!userRole || typeof userRole !== 'object') return;
+    const todayKey = getLocalDateKey();
+
+    if (Array.isArray(userRole) && Array.isArray(prevSnap_respicareResetApp_userRole.current)) {
+      const prevMap = new Map();
+      prevSnap_respicareResetApp_userRole.current.forEach((p, idx) => {
+        getScheduleKeys(p, idx).forEach((k) => prevMap.set(k, p));
+      });
+      userRole.forEach((curr, idx) => {
+        const keys = getScheduleKeys(curr, idx);
+        let prev = undefined;
+        for (const k of keys) {
+          if (prevMap.has(k)) { prev = prevMap.get(k); break; }
+        }
+        if (prev !== undefined) {
+          const wasTaken = isScheduleMarkedTaken(prev);
+          const isNowTaken = isScheduleMarkedTaken(curr);
+          if (!wasTaken && isNowTaken) {
+            markScheduleTakenToday(curr, todayKey);
+          } else if (wasTaken && !isNowTaken) {
+            clearScheduleTakenRecord(curr);
+          }
+        }
+      });
+    }
+
+    const { value: normalized, resetIds, changed } = deepResetNode(userRole, todayKey);
+    prevSnap_respicareResetApp_userRole.current = normalized;
+
+    if (changed) {
+      setUserRole(normalized);
+      if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+        syncResetSchedulesToSupabase(supabase, resetIds);
+      }
+    }
+  }, [userRole]);
+  const prevSnap_respicareResetApp_currentUser = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!currentUser || typeof currentUser !== 'object') return;
+    const todayKey = getLocalDateKey();
+
+    if (Array.isArray(currentUser) && Array.isArray(prevSnap_respicareResetApp_currentUser.current)) {
+      const prevMap = new Map();
+      prevSnap_respicareResetApp_currentUser.current.forEach((p, idx) => {
+        getScheduleKeys(p, idx).forEach((k) => prevMap.set(k, p));
+      });
+      currentUser.forEach((curr, idx) => {
+        const keys = getScheduleKeys(curr, idx);
+        let prev = undefined;
+        for (const k of keys) {
+          if (prevMap.has(k)) { prev = prevMap.get(k); break; }
+        }
+        if (prev !== undefined) {
+          const wasTaken = isScheduleMarkedTaken(prev);
+          const isNowTaken = isScheduleMarkedTaken(curr);
+          if (!wasTaken && isNowTaken) {
+            markScheduleTakenToday(curr, todayKey);
+          } else if (wasTaken && !isNowTaken) {
+            clearScheduleTakenRecord(curr);
+          }
+        }
+      });
+    }
+
+    const { value: normalized, resetIds, changed } = deepResetNode(currentUser, todayKey);
+    prevSnap_respicareResetApp_currentUser.current = normalized;
+
+    if (changed) {
+      setCurrentUser(normalized);
+      if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+        syncResetSchedulesToSupabase(supabase, resetIds);
+      }
+    }
+  }, [currentUser]);
+  const prevSnap_respicareResetApp_profile = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!profile || typeof profile !== 'object') return;
+    const todayKey = getLocalDateKey();
+
+    if (Array.isArray(profile) && Array.isArray(prevSnap_respicareResetApp_profile.current)) {
+      const prevMap = new Map();
+      prevSnap_respicareResetApp_profile.current.forEach((p, idx) => {
+        getScheduleKeys(p, idx).forEach((k) => prevMap.set(k, p));
+      });
+      profile.forEach((curr, idx) => {
+        const keys = getScheduleKeys(curr, idx);
+        let prev = undefined;
+        for (const k of keys) {
+          if (prevMap.has(k)) { prev = prevMap.get(k); break; }
+        }
+        if (prev !== undefined) {
+          const wasTaken = isScheduleMarkedTaken(prev);
+          const isNowTaken = isScheduleMarkedTaken(curr);
+          if (!wasTaken && isNowTaken) {
+            markScheduleTakenToday(curr, todayKey);
+          } else if (wasTaken && !isNowTaken) {
+            clearScheduleTakenRecord(curr);
+          }
+        }
+      });
+    }
+
+    const { value: normalized, resetIds, changed } = deepResetNode(profile, todayKey);
+    prevSnap_respicareResetApp_profile.current = normalized;
+
+    if (changed) {
+      setProfile(normalized);
+      if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+        syncResetSchedulesToSupabase(supabase, resetIds);
+      }
+    }
+  }, [profile]);
+  const prevSnap_respicareResetApp_schedules = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!schedules || typeof schedules !== 'object') return;
+    const todayKey = getLocalDateKey();
+
+    if (Array.isArray(schedules) && Array.isArray(prevSnap_respicareResetApp_schedules.current)) {
+      const prevMap = new Map();
+      prevSnap_respicareResetApp_schedules.current.forEach((p, idx) => {
+        getScheduleKeys(p, idx).forEach((k) => prevMap.set(k, p));
+      });
+      schedules.forEach((curr, idx) => {
+        const keys = getScheduleKeys(curr, idx);
+        let prev = undefined;
+        for (const k of keys) {
+          if (prevMap.has(k)) { prev = prevMap.get(k); break; }
+        }
+        if (prev !== undefined) {
+          const wasTaken = isScheduleMarkedTaken(prev);
+          const isNowTaken = isScheduleMarkedTaken(curr);
+          if (!wasTaken && isNowTaken) {
+            markScheduleTakenToday(curr, todayKey);
+          } else if (wasTaken && !isNowTaken) {
+            clearScheduleTakenRecord(curr);
+          }
+        }
+      });
+    }
+
+    const { value: normalized, resetIds, changed } = deepResetNode(schedules, todayKey);
+    prevSnap_respicareResetApp_schedules.current = normalized;
+
+    if (changed) {
+      setSchedulesRaw(normalized);
+      if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+        syncResetSchedulesToSupabase(supabase, resetIds);
+      }
+    }
+  }, [schedules]);
+  const prevSnap_respicareResetApp_isDemo = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!isDemo || typeof isDemo !== 'object') return;
+    const todayKey = getLocalDateKey();
+
+    if (Array.isArray(isDemo) && Array.isArray(prevSnap_respicareResetApp_isDemo.current)) {
+      const prevMap = new Map();
+      prevSnap_respicareResetApp_isDemo.current.forEach((p, idx) => {
+        getScheduleKeys(p, idx).forEach((k) => prevMap.set(k, p));
+      });
+      isDemo.forEach((curr, idx) => {
+        const keys = getScheduleKeys(curr, idx);
+        let prev = undefined;
+        for (const k of keys) {
+          if (prevMap.has(k)) { prev = prevMap.get(k); break; }
+        }
+        if (prev !== undefined) {
+          const wasTaken = isScheduleMarkedTaken(prev);
+          const isNowTaken = isScheduleMarkedTaken(curr);
+          if (!wasTaken && isNowTaken) {
+            markScheduleTakenToday(curr, todayKey);
+          } else if (wasTaken && !isNowTaken) {
+            clearScheduleTakenRecord(curr);
+          }
+        }
+      });
+    }
+
+    const { value: normalized, resetIds, changed } = deepResetNode(isDemo, todayKey);
+    prevSnap_respicareResetApp_isDemo.current = normalized;
+
+    if (changed) {
+      setIsDemo(normalized);
+      if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+        syncResetSchedulesToSupabase(supabase, resetIds);
+      }
+    }
+  }, [isDemo]);
+  const prevSnap_respicareResetApp_toastMessage = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!toastMessage || typeof toastMessage !== 'object') return;
+    const todayKey = getLocalDateKey();
+
+    if (Array.isArray(toastMessage) && Array.isArray(prevSnap_respicareResetApp_toastMessage.current)) {
+      const prevMap = new Map();
+      prevSnap_respicareResetApp_toastMessage.current.forEach((p, idx) => {
+        getScheduleKeys(p, idx).forEach((k) => prevMap.set(k, p));
+      });
+      toastMessage.forEach((curr, idx) => {
+        const keys = getScheduleKeys(curr, idx);
+        let prev = undefined;
+        for (const k of keys) {
+          if (prevMap.has(k)) { prev = prevMap.get(k); break; }
+        }
+        if (prev !== undefined) {
+          const wasTaken = isScheduleMarkedTaken(prev);
+          const isNowTaken = isScheduleMarkedTaken(curr);
+          if (!wasTaken && isNowTaken) {
+            markScheduleTakenToday(curr, todayKey);
+          } else if (wasTaken && !isNowTaken) {
+            clearScheduleTakenRecord(curr);
+          }
+        }
+      });
+    }
+
+    const { value: normalized, resetIds, changed } = deepResetNode(toastMessage, todayKey);
+    prevSnap_respicareResetApp_toastMessage.current = normalized;
+
+    if (changed) {
+      setToastMessage(normalized);
+      if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+        syncResetSchedulesToSupabase(supabase, resetIds);
+      }
+    }
+  }, [toastMessage]);
+  React.useEffect(() => {
+    const checkDayRollover = () => {
+      const currentKey = getLocalDateKey();
+      if (activeDayKey_respicareResetApp.current !== currentKey) {
+        activeDayKey_respicareResetApp.current = currentKey;
+        setCurrentView((prev) => {
+          if (!prev || typeof prev !== 'object') return prev;
+          const { value: normalized, resetIds } = deepResetNode(prev, currentKey);
+          prevSnap_respicareResetApp_currentView.current = normalized;
+          if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+            syncResetSchedulesToSupabase(supabase, resetIds);
+          }
+          return normalized;
+        });        setUserRole((prev) => {
+          if (!prev || typeof prev !== 'object') return prev;
+          const { value: normalized, resetIds } = deepResetNode(prev, currentKey);
+          prevSnap_respicareResetApp_userRole.current = normalized;
+          if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+            syncResetSchedulesToSupabase(supabase, resetIds);
+          }
+          return normalized;
+        });        setCurrentUser((prev) => {
+          if (!prev || typeof prev !== 'object') return prev;
+          const { value: normalized, resetIds } = deepResetNode(prev, currentKey);
+          prevSnap_respicareResetApp_currentUser.current = normalized;
+          if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+            syncResetSchedulesToSupabase(supabase, resetIds);
+          }
+          return normalized;
+        });        setProfile((prev) => {
+          if (!prev || typeof prev !== 'object') return prev;
+          const { value: normalized, resetIds } = deepResetNode(prev, currentKey);
+          prevSnap_respicareResetApp_profile.current = normalized;
+          if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+            syncResetSchedulesToSupabase(supabase, resetIds);
+          }
+          return normalized;
+        });        setSchedulesRaw((prev) => {
+          if (!prev || typeof prev !== 'object') return prev;
+          const { value: normalized, resetIds } = deepResetNode(prev, currentKey);
+          prevSnap_respicareResetApp_schedules.current = normalized;
+          if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+            syncResetSchedulesToSupabase(supabase, resetIds);
+          }
+          return normalized;
+        });        setIsDemo((prev) => {
+          if (!prev || typeof prev !== 'object') return prev;
+          const { value: normalized, resetIds } = deepResetNode(prev, currentKey);
+          prevSnap_respicareResetApp_isDemo.current = normalized;
+          if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+            syncResetSchedulesToSupabase(supabase, resetIds);
+          }
+          return normalized;
+        });        setToastMessage((prev) => {
+          if (!prev || typeof prev !== 'object') return prev;
+          const { value: normalized, resetIds } = deepResetNode(prev, currentKey);
+          prevSnap_respicareResetApp_toastMessage.current = normalized;
+          if (resetIds.length > 0 && typeof supabase !== 'undefined' && supabase) {
+            syncResetSchedulesToSupabase(supabase, resetIds);
+          }
+          return normalized;
+        });
+      }
+    };
+    const timer = setInterval(checkDayRollover, 10000);
+    window.addEventListener('focus', checkDayRollover);
+    document.addEventListener('visibilitychange', checkDayRollover);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', checkDayRollover);
+      document.removeEventListener('visibilitychange', checkDayRollover);
+    };
+  }, []);
+  // respicareResetApp-END
 
   useEffect(() => {
     if (toastMessage) {
