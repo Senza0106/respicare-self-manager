@@ -1,3 +1,4 @@
+import * as ReactPersistV8 from 'react';
 import { readSavedSession, writeSavedSession, clearUserSession } from './utils/sessionPersist';
 import { getLocalDateKey, getScheduleKeys, deepResetNode, syncResetSchedulesToSupabase, markScheduleTakenToday, clearScheduleTakenRecord, isScheduleMarkedTaken } from './utils/dailyReset';
 import { logLoginToSupabase, syncAccountToSupabase, syncAllLocalAccountsToSupabase, syncSchedulesToSupabase } from './lib/supabase';
@@ -357,45 +358,43 @@ export default function App() {
 
   // Toast Notification State
   const [toastMessage, setToastMessage] = useState(null);
-  // respicare-persist-v7-START
-  const wasLoggedInRef_v7 = React.useRef(false);
+  // respicare-persist-v8-START
+  const wasLoggedInRef_v8 = ReactPersistV8.useRef(false);
 
-  React.useLayoutEffect(() => {
+  ReactPersistV8.useLayoutEffect(() => {
     const saved = readSavedSession();
-    if (saved && saved.user) {
-      wasLoggedInRef_v7.current = true;
-      setCurrentUser(saved.user);
-      if (saved.role) setUserRole(saved.role);
-      if (Array.isArray(saved.schedules) && saved.schedules.length > 0) setSchedulesRaw(saved.schedules);
+    if (saved && saved.active && saved.states) {
+      wasLoggedInRef_v8.current = true;
       setCurrentView(saved.dashboardView || 'dashboard');
+      if (saved.states['userRole'] !== undefined && saved.states['userRole'] !== null) setUserRole(saved.states['userRole']);
+      if (saved.states['currentUser'] !== undefined && saved.states['currentUser'] !== null) setCurrentUser(saved.states['currentUser']);
+      if (saved.states['profile'] !== undefined && saved.states['profile'] !== null) setProfile(saved.states['profile']);
+      if (saved.states['schedules'] !== undefined && saved.states['schedules'] !== null) setSchedulesRaw(saved.states['schedules']);
+      if (saved.states['isDemo'] !== undefined && saved.states['isDemo'] !== null) setIsDemo(saved.states['isDemo']);
+      if (saved.states['toastMessage'] !== undefined && saved.states['toastMessage'] !== null) setToastMessage(saved.states['toastMessage']);
     }
   }, []);
 
-  React.useEffect(() => {
+  ReactPersistV8.useEffect(() => {
     if (window.__respicareLoggingOut) return;
     const saved = readSavedSession();
-    if (saved && saved.user) {
-      if (!currentUser) {
-        setCurrentUser(saved.user);
-        if (saved.role) setUserRole(saved.role);
-        if (Array.isArray(saved.schedules) && saved.schedules.length > 0) setSchedulesRaw(saved.schedules);
-      }
-      if (/^(landing|login|beranda|home|welcome|register)$/i.test(String(currentView || ''))) { setCurrentView(saved.dashboardView || 'dashboard'); }
+    if (saved && saved.active && saved.states) {
+      if (/^(landing|login|beranda|home|welcome|register)$/i.test(String(currentView || ''))) setCurrentView(saved.dashboardView || 'dashboard');
+      if (userRole === null && saved.states['userRole'] && typeof saved.states['userRole'] === 'object') setUserRole(saved.states['userRole']);
+      if (currentUser === null && saved.states['currentUser'] && typeof saved.states['currentUser'] === 'object') setCurrentUser(saved.states['currentUser']);
+      if (profile === null && saved.states['profile'] && typeof saved.states['profile'] === 'object') setProfile(saved.states['profile']);
+      if (Array.isArray(schedules) && schedules.length === 0 && Array.isArray(saved.states['schedules']) && saved.states['schedules'].length > 0) setSchedulesRaw(saved.states['schedules']);
     }
+
     if (currentUser && typeof currentUser === 'object' && Object.keys(currentUser).length > 0) {
-      wasLoggedInRef_v7.current = true;
-      writeSavedSession({
-        user: currentUser,
-        role: userRole,
-        dashboardView: 'dashboard',
-        schedules: schedules,
-      });
-    } else if (wasLoggedInRef_v7.current && !currentUser && !saved) {
-      wasLoggedInRef_v7.current = false;
+      wasLoggedInRef_v8.current = true;
+      writeSavedSession({ 'currentView': currentView, 'userRole': userRole, 'currentUser': currentUser, 'profile': profile, 'schedules': schedules, 'isDemo': isDemo, 'toastMessage': toastMessage }, 'dashboard');
+    } else if (wasLoggedInRef_v8.current && !currentUser && !saved) {
+      wasLoggedInRef_v8.current = false;
       clearUserSession();
     }
-  }, [currentUser, userRole, schedules, currentView]);
-  // respicare-persist-v7-END
+  }, [currentView, userRole, currentUser, profile, schedules, isDemo, toastMessage]);
+  // respicare-persist-v8-END
   // respicareResetApp-START
   const activeDayKey_respicareResetApp = React.useRef(getLocalDateKey());
   const prevSnap_respicareResetApp_currentView = React.useRef(null);

@@ -1,5 +1,5 @@
-export const SAVED_SESSION_KEY = 'respicare_full_session_v7';
-export const SAVED_TAB_KEY = 'respicare_dash_tab_v7';
+export const SAVED_SESSION_KEY = 'respicare_complete_session_v8';
+export const SAVED_TAB_KEY = 'respicare_dash_tab_v8';
 
 export function readSavedSession() {
   if (typeof window === 'undefined' || !window.localStorage) return null;
@@ -7,35 +7,76 @@ export function readSavedSession() {
     const raw = localStorage.getItem(SAVED_SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && parsed.user && typeof parsed.user === 'object') {
+    if (parsed && typeof parsed === 'object' && parsed.active === true && parsed.states && typeof parsed.states === 'object') {
       return parsed;
     }
   } catch {}
   return null;
 }
 
-export function writeSavedSession(payload) {
+export function writeSavedSession(statesObj, dashboardView = 'dashboard') {
   if (typeof window === 'undefined' || !window.localStorage) return;
   if (window.__respicareLoggingOut) return;
-  if (!payload || !payload.user || typeof payload.user !== 'object') return;
+  if (!statesObj || typeof statesObj !== 'object') return;
 
   try {
-    const prev = readSavedSession() || {};
-    const mergedUser = { ...(prev.user || {}), ...payload.user };
-    const next = {
-      user: mergedUser,
-      role: payload.role || prev.role || mergedUser.role || 'pasien',
-      dashboardView: payload.dashboardView || prev.dashboardView || 'dashboard',
-      schedules:
-        Array.isArray(payload.schedules) && payload.schedules.length > 0
-          ? payload.schedules
-          : Array.isArray(prev.schedules)
-            ? prev.schedules
-            : [],
+    const prev = readSavedSession() || { active: true, states: {} };
+    const nextStates = { ...prev.states };
+
+    for (const [key, val] of Object.entries(statesObj)) {
+      if (val === undefined) continue;
+
+      // Jangan timpa objek profil/user yang sudah terisi dengan null saat proses muat ulang awal
+      if (val === null && nextStates[key] && typeof nextStates[key] === 'object' && !Array.isArray(nextStates[key])) {
+        continue;
+      }
+
+      // Gabungkan objek profil/user agar field penting (name, rmCode, phone, diagnosis, dll.) tidak hilang
+      if (
+        val &&
+        typeof val === 'object' &&
+        !Array.isArray(val) &&
+        nextStates[key] &&
+        typeof nextStates[key] === 'object' &&
+        !Array.isArray(nextStates[key])
+      ) {
+        nextStates[key] = { ...nextStates[key], ...val };
+        continue;
+      }
+
+      // Jangan timpa daftar jadwal/log/akun yang sudah ada dengan array kosong saat loading awal
+      if (Array.isArray(val) && val.length === 0 && Array.isArray(nextStates[key]) && nextStates[key].length > 0) {
+        continue;
+      }
+
+      nextStates[key] = val;
+    }
+
+    const nextPayload = {
+      active: true,
+      dashboardView: dashboardView || prev.dashboardView || 'dashboard',
+      states: nextStates,
       updatedAt: Date.now(),
     };
-    localStorage.setItem(SAVED_SESSION_KEY, JSON.stringify(next));
-    localStorage.setItem('respicare_current_user', JSON.stringify(mergedUser));
+
+    localStorage.setItem(SAVED_SESSION_KEY, JSON.stringify(nextPayload));
+
+    // Sinkronkan profil lengkap ke respicare_current_user untuk keperluan Ekspor Laporan PDF/Excel
+    const userObj = nextStates.currentUser || nextStates.user || nextStates.authUser || {};
+    const profileObj =
+      nextStates.patientProfile ||
+      nextStates.activePatient ||
+      nextStates.selectedPatient ||
+      nextStates.patient ||
+      nextStates.profile ||
+      {};
+    const combinedProfile = {
+      ...(typeof userObj === 'object' && userObj ? userObj : {}),
+      ...(typeof profileObj === 'object' && profileObj ? profileObj : {}),
+    };
+    if (Object.keys(combinedProfile).length > 0) {
+      localStorage.setItem('respicare_current_user', JSON.stringify(combinedProfile));
+    }
   } catch {}
 }
 
@@ -45,6 +86,8 @@ export function clearUserSession() {
   try {
     localStorage.removeItem(SAVED_SESSION_KEY);
     localStorage.removeItem(SAVED_TAB_KEY);
+    localStorage.removeItem('respicare_full_session_v7');
+    localStorage.removeItem('respicare_dash_tab_v7');
     localStorage.removeItem('respicare_full_session_v6');
     localStorage.removeItem('respicare_dash_tab_v6');
     localStorage.removeItem('respicare_full_session_v5');
