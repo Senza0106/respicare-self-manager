@@ -1,3 +1,4 @@
+import { clearUserSession, readSavedDashTab, writeSavedDashTab } from './utils/sessionPersist';
 import { getLocalDateKey, getScheduleKeys, deepResetNode, syncResetSchedulesToSupabase, markScheduleTakenToday, clearScheduleTakenRecord, isScheduleMarkedTaken } from './utils/dailyReset';
 import { exportReportToExcel, exportReportToPDF } from './utils/exportReport';
 import React, { useState, useEffect, useRef } from 'react';
@@ -133,6 +134,16 @@ export default function Dashboard({
     newPass: '',
     confirm: '',
   });
+  // respicare-dash-v7-START
+  React.useLayoutEffect(() => {
+    const savedTab = readSavedDashTab();
+    if (savedTab) setActiveTab(savedTab);
+  }, []);
+
+  React.useEffect(() => {
+    if (activeTab) writeSavedDashTab(activeTab);
+  }, [activeTab]);
+  // respicare-dash-v7-END
   // respicareResetDash-START
   const activeDayKey_respicareResetDash = React.useRef(getLocalDateKey());
   const prevSnap_respicareResetDash_editingMedId = React.useRef(null);

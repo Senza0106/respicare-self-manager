@@ -1,3 +1,4 @@
+import { readSavedSession, writeSavedSession, clearUserSession } from './utils/sessionPersist';
 import { getLocalDateKey, getScheduleKeys, deepResetNode, syncResetSchedulesToSupabase, markScheduleTakenToday, clearScheduleTakenRecord, isScheduleMarkedTaken } from './utils/dailyReset';
 import { logLoginToSupabase, syncAccountToSupabase, syncAllLocalAccountsToSupabase, syncSchedulesToSupabase } from './lib/supabase';
 import React, { useState, useEffect } from 'react';
@@ -356,6 +357,45 @@ export default function App() {
 
   // Toast Notification State
   const [toastMessage, setToastMessage] = useState(null);
+  // respicare-persist-v7-START
+  const wasLoggedInRef_v7 = React.useRef(false);
+
+  React.useLayoutEffect(() => {
+    const saved = readSavedSession();
+    if (saved && saved.user) {
+      wasLoggedInRef_v7.current = true;
+      setCurrentUser(saved.user);
+      if (saved.role) setUserRole(saved.role);
+      if (Array.isArray(saved.schedules) && saved.schedules.length > 0) setSchedulesRaw(saved.schedules);
+      setCurrentView(saved.dashboardView || 'dashboard');
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (window.__respicareLoggingOut) return;
+    const saved = readSavedSession();
+    if (saved && saved.user) {
+      if (!currentUser) {
+        setCurrentUser(saved.user);
+        if (saved.role) setUserRole(saved.role);
+        if (Array.isArray(saved.schedules) && saved.schedules.length > 0) setSchedulesRaw(saved.schedules);
+      }
+      if (/^(landing|login|beranda|home|welcome|register)$/i.test(String(currentView || ''))) { setCurrentView(saved.dashboardView || 'dashboard'); }
+    }
+    if (currentUser && typeof currentUser === 'object' && Object.keys(currentUser).length > 0) {
+      wasLoggedInRef_v7.current = true;
+      writeSavedSession({
+        user: currentUser,
+        role: userRole,
+        dashboardView: 'dashboard',
+        schedules: schedules,
+      });
+    } else if (wasLoggedInRef_v7.current && !currentUser && !saved) {
+      wasLoggedInRef_v7.current = false;
+      clearUserSession();
+    }
+  }, [currentUser, userRole, schedules, currentView]);
+  // respicare-persist-v7-END
   // respicareResetApp-START
   const activeDayKey_respicareResetApp = React.useRef(getLocalDateKey());
   const prevSnap_respicareResetApp_currentView = React.useRef(null);
@@ -781,6 +821,8 @@ export default function App() {
 
   // Handler Logout
   const handleLogout = () => {
+    clearUserSession();
+    clearUserSession();
     setCurrentUser(null);
     setUserRole('pasien');
     setProfile({
